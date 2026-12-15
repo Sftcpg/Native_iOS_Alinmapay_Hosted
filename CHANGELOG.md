@@ -22,4 +22,8 @@
 
 * TODO: Applepay Token Decryption in Cocoapod.
 
+## [1.0.6] - 15 Dec 2026.
+
+* TODO: Alinmapay Name Changes.
+
 
