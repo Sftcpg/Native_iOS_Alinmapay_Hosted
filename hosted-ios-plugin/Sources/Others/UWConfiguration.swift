@@ -11,7 +11,7 @@ public class UWConfiguration: NSObject {
     var url: String
  
     
-    @discardableResult public init(password:String , merchantKey: String , terminalID: String , url: String) {
+    @discardableResult public init(password:String , merchantKey: String , terminalID: String , url: String, merchantIdentifier: String = "") {
         self.password = password
         self.merchantKey = merchantKey
         self.terminalID = terminalID
@@ -22,6 +22,7 @@ public class UWConfiguration: NSObject {
         Common.Globle.password = self.password
         Common.Globle.merchantKey = self.merchantKey
         Common.Globle.url = self.url
+        Common.Globle.merchantIdentifier = merchantIdentifier
         
     }
 }

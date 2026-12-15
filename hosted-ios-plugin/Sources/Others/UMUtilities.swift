@@ -120,15 +120,7 @@ internal struct Validator {
             return .mandatory(.action_code)
         }
         
-        if let _ = request["airline"] as? [String: Any] {
-
-            if paymentType != "1" && paymentType != "4" {
-
-                return .mandatory(.action_code)
-
-            }
-
-        }
+     
         
         return .sucess
     }

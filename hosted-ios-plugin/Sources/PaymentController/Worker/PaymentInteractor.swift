@@ -10,6 +10,7 @@ import CommonCrypto
 protocol IPaymentInteractor: AnyObject {
    
     func postAPI(for model: UWInitializer)
+    func postAPI(for model: UWInitializer, paymentToken: [String: Any]?)
 }
 
 var fullURL: String = ""
@@ -22,6 +23,10 @@ struct Item {
 
 class PaymentInteractor: IPaymentInteractor {
     func postAPI(for model: UWInitializer) {
+        postAPI(for: model, paymentToken: nil)
+    }
+
+    func postAPI(for model: UWInitializer, paymentToken: [String: Any]?) {
         
         
         print("========== PAYMENT INTERACTOR ==========")
@@ -112,6 +117,13 @@ class PaymentInteractor: IPaymentInteractor {
 
         parameters["customerIp"] = strIPAddress
         parameters["merchantIp"] = strIPAddress
+        if let paymentToken = paymentToken, !paymentToken.isEmpty {
+            parameters["paymentToken"] = paymentToken
+            parameters["paymentInstrument"] = [
+                "paymentMethod": "APPLEPAY"
+            ]
+            
+        }
 //        parameters["paymentTokenString"] = paymentTokenString
         var requestparam : String = ""
         do {

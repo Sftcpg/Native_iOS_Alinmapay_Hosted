@@ -29,8 +29,6 @@ public class PaymentRequest {
     public var metadata: String = ""
     public var paymentToken: [String: Any]?
 
-    // Dynamic object like airline, hotel, insurance etc.
-    public var airlineData: [String: Any]?
     public var strlanguage: String = ""
     
     
@@ -74,9 +72,7 @@ public class PaymentRequest {
             
         ]
 
-        if let airline = airlineData {
-            request["airline"] = airline
-        }
+       
 
         if !transactionId.isEmpty {
             request["referenceId"] = transactionId
@@ -89,6 +85,8 @@ public class PaymentRequest {
                 "paymentMethod": "APPLEPAY"
             ]
         }
+
+
         return request
     }
 }

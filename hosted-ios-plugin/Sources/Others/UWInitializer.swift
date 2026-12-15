@@ -26,67 +26,67 @@ extension UWInitializer {
 
 
     public static func generatePaymentKey(payment: PKPayment) -> String {
-
-        let method = payment.token.paymentMethod
-        let paymentData = payment.token.paymentData
-
-
-
-
-        print("Payment Data Length:", paymentData.count)
-
-        // Step 1: Check empty data
-        guard !paymentData.isEmpty else {
-            print("ERROR: Apple Pay paymentData is empty")
+        guard let payload = generatePaymentTokenPayload(payment: payment) else {
             return ""
         }
 
         do {
-            // Step 2: Convert Apple Pay Data to JSON object
-            let paymentTokenJSON = try JSONSerialization.jsonObject(
-                with: paymentData,
-                options: []
-            )
+            let jsonData = try JSONSerialization.data(withJSONObject: payload, options: [])
+            return String(data: jsonData, encoding: .utf8) ?? ""
+        } catch {
+            print("Apple Pay JSON conversion failed: \(error)")
+            return ""
+        }
+    }
 
-            // Step 3: Create payload
+    static func generatePaymentTokenPayload(payment: PKPayment) -> [String: Any]? {
+        let method = payment.token.paymentMethod
+        let paymentData = payment.token.paymentData
+
+        print("Payment Data Length:", paymentData.count)
+
+        guard !paymentData.isEmpty else {
+            print("ERROR: Apple Pay paymentData is empty")
+            return nil
+        }
+
+        do {
+            let paymentTokenJSON = try JSONSerialization.jsonObject(with: paymentData, options: [])
             let payload: [String: Any] = [
                 "paymentData": paymentTokenJSON,
                 "paymentMethod": [
                     "displayName": method.displayName ?? "",
                     "network": method.network?.rawValue ?? "",
-                    "type": "debit"
+                    "type": paymentMethodType(method.type)
                 ],
                 "transactionIdentifier": payment.token.transactionIdentifier
             ]
 
-            // Step 4: Validate JSON
             guard JSONSerialization.isValidJSONObject(payload) else {
                 print("ERROR: Invalid Apple Pay JSON payload")
-                return ""
-            }
-
-            // Step 5: Convert payload into JSON Data
-            let jsonData = try JSONSerialization.data(
-                withJSONObject: payload,
-                options: []
-            )
-
-            // Step 6: Convert JSON Data to String
-            guard let jsonString = String(
-                data: jsonData,
-                encoding: .utf8
-            ) else {
-                print("ERROR: Unable to convert JSON Data to String")
-                return ""
+                return nil
             }
 
             print("Apple Pay JSON generated successfully")
-
-            return jsonString
-
+            return payload
         } catch {
             print("Apple Pay JSON conversion failed: \(error)")
-            return ""
+            return nil
+        }
+    }
+
+    private static func paymentMethodType(_ type: PKPaymentMethodType) -> String {
+        switch type {
+        case .debit:
+            return "debit"
+        case .credit:
+            return "credit"
+        case .prepaid:
+            return "prepaid"
+        case .store:
+            return "store"
+        default:
+            return "unknown"
         }
     }
 

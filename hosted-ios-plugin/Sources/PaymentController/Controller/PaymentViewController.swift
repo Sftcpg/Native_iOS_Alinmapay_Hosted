@@ -45,6 +45,7 @@ class PaymentViewController: UIViewController {
     var merchantKey : String = ""
     var metaData : String = ""
     var paymentType : String = ""
+
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -55,18 +56,16 @@ class PaymentViewController: UIViewController {
         
 //        guard let model = initModel else {return}
         guard let model = initModel else {
-            print("❌ initModel is NIL")
+            print(" initModel is NIL")
             return
         }
 
         guard let interactor = self.interactor else {
-            print("❌ PaymentInteractor is NIL")
+            print(" PaymentInteractor is NIL")
             return
         }
 
-        print("✅ Calling PaymentInteractor.postAPI")
-        interactor.postAPI(for: model)
-
+       
         
         webView = WKWebView()
         webView.configuration.preferences.javaScriptEnabled = true
@@ -101,8 +100,11 @@ class PaymentViewController: UIViewController {
         
         
         webView.configuration.userContentController.addUserScript(self.getZoomDisableScript())
-      
-       
+        interactor.postAPI(for: model)
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
     }
     
     private func getZoomDisableScript() -> WKUserScript {
@@ -113,6 +115,10 @@ class PaymentViewController: UIViewController {
         return WKUserScript(source: source, injectionTime: .atDocumentEnd, forMainFrameOnly: true)
     }
 }
+
+
+
+
 
 extension PaymentViewController: IPaymentViewController {
   
